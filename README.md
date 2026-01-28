@@ -59,7 +59,3 @@ You need to create a GitHub App with Pull requests: Read & Write permissions. Se
 ### For Auto-Merge
 
 Enable "Allow auto-merge" in your repository settings and configure branch protection rules. See the [dependabot-auto-merge README](./dependabot-auto-merge/README.md) for details.
-
-## License
-
-MIT
