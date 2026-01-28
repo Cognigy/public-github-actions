@@ -1,0 +1,28 @@
+{
+  "name": "@cognigy/public-github-actions",
+  "version": "0.0.0-development",
+  "description": "Public GitHub Actions for Dependabot automation",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Cognigy/public-github-actions"
+  },
+  "keywords": [
+    "github-actions",
+    "dependabot",
+    "auto-approve",
+    "auto-merge"
+  ],
+  "author": "Cognigy DevEx",
+  "license": "MIT",
+  "private": true,
+  "devDependencies": {
+    "@semantic-release/changelog": "^6.0.3",
+    "@semantic-release/commit-analyzer": "^13.0.0",
+    "@semantic-release/exec": "^7.1.0",
+    "@semantic-release/git": "^10.0.1",
+    "@semantic-release/github": "^11.0.0",
+    "@semantic-release/release-notes-generator": "^14.0.1",
+    "conventional-changelog-conventionalcommits": "^8.0.0",
+    "semantic-release": "^24.2.0"
+  }
+}

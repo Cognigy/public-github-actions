@@ -1,0 +1,98 @@
+name: 'Dependabot Auto Approve'
+description: 'Automatically approves Dependabot pull requests using GitHub App(s). Supports 1 or 2 approvals using separate apps.'
+author: 'Cognigy DevEx'
+
+inputs:
+  app-id:
+    description: 'GitHub App ID for the first approval'
+    required: true
+  private-key:
+    description: 'GitHub App private key for the first approval'
+    required: true
+  installation-id:
+    description: 'GitHub App installation ID for the first approval'
+    required: true
+  second-app-id:
+    description: 'GitHub App ID for the second approval (required if approval-count is 2)'
+    required: false
+  second-private-key:
+    description: 'GitHub App private key for the second approval (required if approval-count is 2)'
+    required: false
+  second-installation-id:
+    description: 'GitHub App installation ID for the second approval (required if approval-count is 2)'
+    required: false
+  approval-count:
+    description: 'Number of approvals to give (1 or 2). If 2, requires second-app-* inputs.'
+    required: false
+    default: '1'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Validate actor is Dependabot
+      shell: bash
+      run: |
+        if [[ "${{ github.actor }}" != "dependabot[bot]" ]]; then
+          echo "::error::This action should only run for Dependabot PRs. Current actor: ${{ github.actor }}"
+          exit 1
+        fi
+
+    - name: Validate second app credentials for two approvals
+      if: inputs.approval-count == '2'
+      shell: bash
+      run: |
+        if [[ -z "${{ inputs.second-app-id }}" || -z "${{ inputs.second-private-key }}" || -z "${{ inputs.second-installation-id }}" ]]; then
+          echo "::error::For two approvals, you must provide second-app-id, second-private-key, and second-installation-id"
+          exit 1
+        fi
+
+    - name: Generate first GitHub App token
+      id: app-token-1
+      uses: actions/create-github-app-token@v1
+      with:
+        app-id: ${{ inputs.app-id }}
+        private-key: ${{ inputs.private-key }}
+        installation-id: ${{ inputs.installation-id }}
+
+    - name: Approve the pull request (first approval)
+      uses: actions/github-script@v7
+      with:
+        github-token: ${{ steps.app-token-1.outputs.token }}
+        script: |
+          const approvalCount = '${{ inputs.approval-count }}';
+          const message = approvalCount === '2' 
+            ? 'Automatically approved by Dependabot automation (1/2).'
+            : 'Automatically approved by Dependabot automation.';
+          
+          await github.rest.pulls.createReview({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            pull_number: context.payload.pull_request.number,
+            event: 'APPROVE',
+            body: message
+          });
+          console.log('First approval submitted successfully.');
+
+    - name: Generate second GitHub App token
+      if: inputs.approval-count == '2'
+      id: app-token-2
+      uses: actions/create-github-app-token@v1
+      with:
+        app-id: ${{ inputs.second-app-id }}
+        private-key: ${{ inputs.second-private-key }}
+        installation-id: ${{ inputs.second-installation-id }}
+
+    - name: Approve the pull request (second approval)
+      if: inputs.approval-count == '2'
+      uses: actions/github-script@v7
+      with:
+        github-token: ${{ steps.app-token-2.outputs.token }}
+        script: |
+          await github.rest.pulls.createReview({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            pull_number: context.payload.pull_request.number,
+            event: 'APPROVE',
+            body: 'Automatically approved by Dependabot automation (2/2).'
+          });
+          console.log('Second approval submitted successfully.');

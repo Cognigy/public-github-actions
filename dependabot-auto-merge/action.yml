@@ -1,0 +1,106 @@
+name: 'Dependabot Auto Merge'
+description: 'Automatically enables auto-merge for Dependabot pull requests based on update type'
+author: 'Cognigy DevEx'
+
+inputs:
+  github-token:
+    description: 'GitHub Token for API access'
+    required: false
+    default: ${{ github.token }}
+  merge-patch:
+    description: 'Enable auto-merge for patch updates (bug fixes)'
+    required: false
+    default: 'true'
+  merge-minor:
+    description: 'Enable auto-merge for minor updates (new features, backwards compatible)'
+    required: false
+    default: 'false'
+  merge-major:
+    description: 'Enable auto-merge for major updates (breaking changes) - use with caution'
+    required: false
+    default: 'false'
+  merge-method:
+    description: 'Merge method to use: squash, merge, or rebase'
+    required: false
+    default: 'squash'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Validate actor is Dependabot
+      shell: bash
+      run: |
+        if [[ "${{ github.actor }}" != "dependabot[bot]" ]]; then
+          echo "::error::This action should only run for Dependabot PRs. Current actor: ${{ github.actor }}"
+          exit 1
+        fi
+
+    - name: Fetch Dependabot metadata
+      id: metadata
+      uses: dependabot/fetch-metadata@v2
+      with:
+        github-token: ${{ inputs.github-token }}
+
+    - name: Determine merge flag
+      id: merge-flag
+      shell: bash
+      run: |
+        case "${{ inputs.merge-method }}" in
+          squash)
+            echo "flag=--squash" >> $GITHUB_OUTPUT
+            ;;
+          merge)
+            echo "flag=--merge" >> $GITHUB_OUTPUT
+            ;;
+          rebase)
+            echo "flag=--rebase" >> $GITHUB_OUTPUT
+            ;;
+          *)
+            echo "::error::Invalid merge method: ${{ inputs.merge-method }}. Must be squash, merge, or rebase."
+            exit 1
+            ;;
+        esac
+
+    - name: Enable auto-merge for patch updates
+      if: steps.metadata.outputs.update-type == 'version-update:semver-patch' && inputs.merge-patch == 'true'
+      shell: bash
+      run: |
+        echo "Enabling auto-merge for PATCH update"
+        gh pr merge --auto ${{ steps.merge-flag.outputs.flag }} "$PR_URL"
+      env:
+        PR_URL: ${{ github.event.pull_request.html_url }}
+        GH_TOKEN: ${{ inputs.github-token }}
+
+    - name: Enable auto-merge for minor updates
+      if: steps.metadata.outputs.update-type == 'version-update:semver-minor' && inputs.merge-minor == 'true'
+      shell: bash
+      run: |
+        echo "Enabling auto-merge for MINOR update"
+        gh pr merge --auto ${{ steps.merge-flag.outputs.flag }} "$PR_URL"
+      env:
+        PR_URL: ${{ github.event.pull_request.html_url }}
+        GH_TOKEN: ${{ inputs.github-token }}
+
+    - name: Enable auto-merge for major updates
+      if: steps.metadata.outputs.update-type == 'version-update:semver-major' && inputs.merge-major == 'true'
+      shell: bash
+      run: |
+        echo "Enabling auto-merge for MAJOR update"
+        echo "⚠️ Warning: Major updates may contain breaking changes"
+        gh pr merge --auto ${{ steps.merge-flag.outputs.flag }} "$PR_URL"
+      env:
+        PR_URL: ${{ github.event.pull_request.html_url }}
+        GH_TOKEN: ${{ inputs.github-token }}
+
+    - name: Log skipped update
+      if: |
+        (steps.metadata.outputs.update-type == 'version-update:semver-patch' && inputs.merge-patch != 'true') ||
+        (steps.metadata.outputs.update-type == 'version-update:semver-minor' && inputs.merge-minor != 'true') ||
+        (steps.metadata.outputs.update-type == 'version-update:semver-major' && inputs.merge-major != 'true')
+      shell: bash
+      run: |
+        echo "ℹ️ Auto-merge not enabled for this update type: ${{ steps.metadata.outputs.update-type }}"
+        echo "Current settings:"
+        echo "  - Patch updates: ${{ inputs.merge-patch }}"
+        echo "  - Minor updates: ${{ inputs.merge-minor }}"
+        echo "  - Major updates: ${{ inputs.merge-major }}"
