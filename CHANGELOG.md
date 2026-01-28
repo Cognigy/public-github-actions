@@ -1,3 +1,9 @@
+## [1.0.2](https://github.com/Cognigy/public-github-actions/compare/v1.0.1...v1.0.2) (2026-01-28)
+
+### 🐛 Bug Fixes
+
+* deprecate installation-id input in dependabot-auto-approve ([4d74cd0](https://github.com/Cognigy/public-github-actions/commit/4d74cd0f125c6db8e66aaa2f43045997fcd8144b))
+
 ## [1.0.1](https://github.com/Cognigy/public-github-actions/compare/v1.0.0...v1.0.1) (2026-01-28)
 
 ### 📚 Documentation
