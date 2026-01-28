@@ -21,12 +21,10 @@ Before using this action, you need to:
 3. **Set up the following secrets** in your GitHub repository:
    - `DEPENDABOT_AUTO_APPROVE_APP_ID`: GitHub App ID
    - `DEPENDABOT_AUTO_APPROVE_PRIVATE_KEY`: GitHub App private key
-   - `DEPENDABOT_AUTO_APPROVE_INSTALL_ID`: GitHub App installation ID
 
 4. **For two approvals**: Create and configure a **second GitHub App** (GitHub only counts one approval per identity)
    - `DEPENDABOT_AUTO_APPROVE_APP_ID_2`: Second GitHub App ID
    - `DEPENDABOT_AUTO_APPROVE_PRIVATE_KEY_2`: Second GitHub App private key
-   - `DEPENDABOT_AUTO_APPROVE_INSTALL_ID_2`: Second GitHub App installation ID
 
 ## Inputs
 
@@ -34,13 +32,15 @@ Before using this action, you need to:
 |-------|-------------|----------|---------|
 | `app-id` | GitHub App ID for the first approval | Yes | - |
 | `private-key` | GitHub App private key for the first approval | Yes | - |
-| `installation-id` | GitHub App installation ID for the first approval | Yes | - |
 | `second-app-id` | GitHub App ID for the second approval | No* | - |
 | `second-private-key` | GitHub App private key for the second approval | No* | - |
-| `second-installation-id` | GitHub App installation ID for the second approval | No* | - |
 | `approval-count` | Number of approvals to give (1 or 2) | No | `1` |
+| `installation-id` | ~~Deprecated~~ - no longer needed, auto-detected | No | - |
+| `second-installation-id` | ~~Deprecated~~ - no longer needed, auto-detected | No | - |
 
 > \* Required if `approval-count` is set to `2`
+
+> **Note:** The `installation-id` and `second-installation-id` inputs are deprecated and ignored. The action now auto-detects the installation for the current repository. Existing workflows that pass these inputs will continue to work.
 
 ## Usage
 
@@ -71,7 +71,6 @@ jobs:
         with:
           app-id: ${{ secrets.DEPENDABOT_AUTO_APPROVE_APP_ID }}
           private-key: ${{ secrets.DEPENDABOT_AUTO_APPROVE_PRIVATE_KEY }}
-          installation-id: ${{ secrets.DEPENDABOT_AUTO_APPROVE_INSTALL_ID }}
 ```
 
 ### Two Approvals Example
@@ -104,11 +103,9 @@ jobs:
           # First GitHub App
           app-id: ${{ secrets.DEPENDABOT_AUTO_APPROVE_APP_ID }}
           private-key: ${{ secrets.DEPENDABOT_AUTO_APPROVE_PRIVATE_KEY }}
-          installation-id: ${{ secrets.DEPENDABOT_AUTO_APPROVE_INSTALL_ID }}
           # Second GitHub App (required for 2 approvals)
           second-app-id: ${{ secrets.DEPENDABOT_AUTO_APPROVE_APP_ID_2 }}
           second-private-key: ${{ secrets.DEPENDABOT_AUTO_APPROVE_PRIVATE_KEY_2 }}
-          second-installation-id: ${{ secrets.DEPENDABOT_AUTO_APPROVE_INSTALL_ID_2 }}
           approval-count: '2'
 ```
 
@@ -141,7 +138,6 @@ jobs:
         with:
           app-id: ${{ secrets.DEPENDABOT_AUTO_APPROVE_APP_ID }}
           private-key: ${{ secrets.DEPENDABOT_AUTO_APPROVE_PRIVATE_KEY }}
-          installation-id: ${{ secrets.DEPENDABOT_AUTO_APPROVE_INSTALL_ID }}
 
       - name: Auto Merge
         uses: Cognigy/public-github-actions/dependabot-auto-merge@v1
@@ -176,10 +172,8 @@ jobs:
         with:
           app-id: ${{ secrets.DEPENDABOT_AUTO_APPROVE_APP_ID }}
           private-key: ${{ secrets.DEPENDABOT_AUTO_APPROVE_PRIVATE_KEY }}
-          installation-id: ${{ secrets.DEPENDABOT_AUTO_APPROVE_INSTALL_ID }}
           second-app-id: ${{ secrets.DEPENDABOT_AUTO_APPROVE_APP_ID_2 }}
           second-private-key: ${{ secrets.DEPENDABOT_AUTO_APPROVE_PRIVATE_KEY_2 }}
-          second-installation-id: ${{ secrets.DEPENDABOT_AUTO_APPROVE_INSTALL_ID_2 }}
           approval-count: '2'
 
       - name: Auto Merge
@@ -214,11 +208,10 @@ GitHub only counts **one approval per identity**. If you submit two reviews with
      - Pull requests: Read & Write
 4. Create the app and note the **App ID**
 5. Generate a **private key** and download it
-6. Install the app on your repository/organization and note the **Installation ID**
+6. Install the app on your repository/organization
 7. Add the secrets to your repository:
    - `DEPENDABOT_AUTO_APPROVE_APP_ID`
    - `DEPENDABOT_AUTO_APPROVE_PRIVATE_KEY`
-   - `DEPENDABOT_AUTO_APPROVE_INSTALL_ID`
 
 ### Second App (Only for Two Approvals)
 
@@ -230,7 +223,6 @@ If you need two approvals, repeat the above steps to create a second GitHub App:
 4. Add the second set of secrets:
    - `DEPENDABOT_AUTO_APPROVE_APP_ID_2`
    - `DEPENDABOT_AUTO_APPROVE_PRIVATE_KEY_2`
-   - `DEPENDABOT_AUTO_APPROVE_INSTALL_ID_2`
 
 ## Security Considerations
 
