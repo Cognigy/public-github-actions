@@ -1,3 +1,10 @@
+## [1.0.1](https://github.com/Cognigy/public-github-actions/compare/v1.0.0...v1.0.1) (2026-01-28)
+
+### 📚 Documentation
+
+* remove MIT license reference from README ([5a35ef8](https://github.com/Cognigy/public-github-actions/commit/5a35ef83621a8f1074ff77297615e3d1e257901a))
+* update license to Cognigy Commercial License ([10ffa43](https://github.com/Cognigy/public-github-actions/commit/10ffa43a938ea253c849cff91d7569cd3d73df57))
+
 ## 1.0.0 (2026-01-28)
 
 ### 🚀 Features
